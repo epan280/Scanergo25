@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ErgoScan AI – Analisis postur kerja</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--mist:#edf0f3;--ink:#14202b;--muted:#5b6b7a;--line:#d9e0e7;--teal:#0b7285;--tealD:#095a69;--tint:#e2f2f5;--stage:#0c151d;--L:#3dd6e8;--R:#ffb547;--Ld:#17a2b8;--Rd:#e69100;--c1:#2f9e64;--c2:#d9a400;--c3:#e8742a;--c4:#d63b3b}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;font:15px/1.55 "Plus Jakarta Sans",system-ui,"Segoe UI",Roboto,Arial,sans-serif;background:var(--mist);color:var(--ink)}
+:focus-visible{outline:3px solid #6bbcca;outline-offset:2px}
+.wrap{max-width:1240px;margin:auto;padding:0 18px}
+.bar{position:sticky;top:0;z-index:20;background:#fffffff2;border-bottom:1px solid var(--line)}
+.bar .wrap{display:flex;align-items:center;gap:10px;height:60px}
+.brand{display:flex;gap:10px;align-items:center;font-weight:800;font-size:17px;letter-spacing:-.02em;line-height:1.2;margin-right:auto}
+.brand small{display:block;font-weight:500;font-size:12px;color:var(--muted);letter-spacing:0}
+.pill{display:inline-flex;align-items:center;gap:7px;padding:5px 11px;border-radius:99px;border:1px solid var(--line);background:#fff;font-size:12.5px;font-weight:600;color:var(--muted)}
+.dot{width:8px;height:8px;border-radius:50%;background:#9aa7b4;flex:none}.dot.ok{background:var(--c1)}.dot.warn{background:var(--c2)}.dot.err{background:var(--c4)}.dot.busy{background:var(--c2);animation:p 1s infinite alternate}
+@keyframes p{to{opacity:.25}}
+.steps{display:flex;list-style:none;margin:20px 0;padding:0;gap:10px}
+.steps li{display:flex;align-items:center;gap:9px;flex:1;font-weight:600;font-size:13.5px;color:var(--muted);white-space:nowrap}.steps li:last-child{flex:none}
+.steps li:not(:last-child)::after{content:"";flex:1;height:2px;background:var(--line);min-width:12px;margin-right:4px}
+.n{display:grid;place-items:center;width:26px;height:26px;border-radius:50%;border:2px solid var(--line);background:#fff;font-size:12px;font-weight:800}
+.steps .active{color:var(--ink)}.active .n{border-color:var(--teal);color:var(--teal)}.steps .done .n{background:var(--teal);border-color:var(--teal);color:#fff}.steps .done::after{background:var(--teal)!important}
+.bench{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(340px,.75fr);gap:20px;align-items:start;padding-bottom:30px}
+.left{position:sticky;top:76px}.card{background:#fff;border:1px solid var(--line);border-radius:14px}
+.stage{position:relative;height:clamp(360px,62vh,620px);background:var(--stage) radial-gradient(#1c2b38 1px,transparent 1px) 0 0/22px 22px;border-radius:14px 14px 0 0;overflow:hidden;display:grid;place-items:center}
+.stage video,.stage canvas{width:100%;height:100%;object-fit:contain}
+.empty{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;color:#c3d0db;text-align:center;padding:50px 20px 20px}
+.empty h2{margin:0;font-size:18px;color:#fff;letter-spacing:-.01em}.empty ul{margin:0;padding:0;list-style:none;font-size:13px;color:#93a6b6}
+.hud{position:absolute;top:12px;left:12px;right:12px;display:flex;justify-content:space-between;gap:8px}
+.hud .pill{background:#0c151dcc;border-color:#ffffff24;color:#dbe5ee}
+.btn{font:inherit;font-size:14px;font-weight:700;display:inline-flex;align-items:center;gap:8px;border:1px solid var(--teal);background:var(--teal);color:#fff;border-radius:10px;padding:10px 15px;cursor:pointer}
+.btn:hover:not(:disabled){background:var(--tealD)}.btn.ghost{background:#fff;color:var(--tealD);border-color:var(--line)}.btn.ghost:hover:not(:disabled){background:var(--tint)}.btn:disabled{opacity:.45;cursor:not-allowed}
+.hud .btn{padding:5px 12px;font-size:12.5px;background:#0c151dcc;color:#fff;border-color:#ffffff30}
+.dock{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px;flex-wrap:wrap}
+.shot{display:grid;justify-items:center;gap:3px;font-size:12px;font-weight:600;color:var(--muted)}
+.shutter{width:58px;height:58px;border-radius:50%;border:4px solid var(--teal);background:#fff;padding:0;cursor:pointer;box-shadow:inset 0 0 0 4px #fff,inset 0 0 0 30px var(--teal)}.shutter:disabled{opacity:.35;cursor:not-allowed}.shutter:hover:not(:disabled){box-shadow:inset 0 0 0 4px #fff,inset 0 0 0 30px var(--tealD)}
+input[type=file]{display:none}
+.panel{padding:0}.sec{padding:20px 20px 18px;border-bottom:1px solid var(--line)}.sec:last-of-type{border:0}
+.sh{display:flex;justify-content:space-between;align-items:baseline;gap:10px}h2.t{margin:0;font-size:16px;letter-spacing:-.01em}
+.key{display:flex;gap:12px;font-size:12px;font-weight:600;color:var(--muted)}.key i,.v i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px}.l i,.key .l i{background:var(--Ld)}.r i,.key .r i{background:var(--Rd)}
+.sub,.foot{margin:2px 0 12px;font-size:12.5px;color:var(--muted)}.foot{margin:6px 0 0}
+.joint{margin-top:10px}.jh{display:flex;justify-content:space-between;font-weight:700;font-size:14px}.vals{display:flex;gap:14px;font-weight:700}.v{min-width:54px;text-align:right}
+.scale{position:relative;height:6px;border-radius:3px;background:#e7ecf1;margin:9px 7px 14px}.scale::after{content:"";position:absolute;left:50%;top:-3px;width:1px;height:12px;background:#b9c4cf}
+.mk{position:absolute;top:50%;width:15px;height:15px;border-radius:50%;border:3px solid #fff;transform:translate(-50%,-50%);box-shadow:0 0 0 1px var(--line);z-index:1}.mk.l{background:var(--Ld)}.mk.r{background:var(--Rd)}
+.fl{font-size:13px;font-weight:700;margin:14px 0 6px}.seg{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.seg button{font:inherit;font-size:12.5px;font-weight:600;text-align:left;padding:8px 10px;border:1px solid var(--line);border-radius:9px;background:#fff;color:var(--ink);cursor:pointer;line-height:1.35}
+.seg button[aria-checked=true]{border-color:var(--teal);background:var(--tint);color:var(--tealD);box-shadow:inset 0 0 0 1px var(--teal)}
+.emptybox{border:1.5px dashed var(--line);border-radius:12px;padding:18px;text-align:center;color:var(--muted);font-size:13.5px}.emptybox b{display:block;color:var(--ink);font-size:14.5px}
+.rh{display:flex;justify-content:space-between;align-items:center;font-size:12.5px;color:var(--muted);margin-bottom:4px}.badge{background:var(--tint);color:var(--tealD);font-weight:700;padding:3px 10px;border-radius:99px}
+.comp{display:grid;grid-template-columns:1fr auto;gap:2px 14px;align-items:center;padding:11px 0;border-bottom:1px solid #e8edf2}
+.cname{font-weight:700;display:flex;gap:8px;align-items:center}.tag{font-size:11px;font-weight:700;background:#eef2f6;color:var(--muted);border-radius:6px;padding:1px 7px}.cmeta{font-size:12.5px;color:var(--muted)}
+.bars{display:flex;gap:4px;justify-content:flex-end;grid-column:2;grid-row:1}.bars i{width:22px;height:8px;border-radius:3px;background:#e7ecf1}.bars i.on{transform-origin:left;animation:f .5s both}
+@keyframes f{from{transform:scaleX(0)}}
+.c1{background:var(--c1)!important}.c2{background:var(--c2)!important}.c3{background:var(--c3)!important}.c4{background:var(--c4)!important}
+.cscore{grid-column:2;grid-row:2;text-align:right;font-weight:800;font-size:15px}.cscore small{color:var(--muted);font-weight:600}
+.facts{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}.facts div{background:#f5f7fa;border-radius:9px;padding:8px 10px;font-size:12.5px}.facts span{display:block;color:var(--muted);font-size:12px}.facts b{font-weight:600}
+.note{margin-top:12px;font-size:12.5px;line-height:1.5;color:#7c3a12;background:#fff6ec;border:1px solid #f6d5b1;border-radius:10px;padding:10px 12px}
+.acts{position:sticky;bottom:0;display:flex;gap:8px;flex-wrap:wrap;padding:14px 20px;background:#fff;border-top:1px solid var(--line);border-radius:0 0 14px 14px}.acts .btn{flex:1;justify-content:center}
+footer{text-align:center;color:var(--muted);font-size:12px;padding:6px 0 26px}
+@media(max-width:980px){.bench{grid-template-columns:1fr}.left{position:static}.steps li .t{display:none}.steps .active .t{display:inline}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.locked .bar,.locked main,.locked footer{display:none}
+#lock{display:none;min-height:100vh;place-items:center;padding:20px;background:var(--stage) radial-gradient(#1c2b38 1px,transparent 1px) 0 0/22px 22px}.locked #lock{display:grid}
+.lockcard{width:min(400px,100%);background:#fff;border-radius:14px;padding:30px 28px 24px}
+.lockcard h1{margin:16px 0 4px;font-size:21px;letter-spacing:-.02em}.lockcard p{margin:0 0 18px;color:var(--muted);font-size:13.5px}
+.lockcard input[type=password],.lockcard input[type=text]{width:100%;font:inherit;font-size:15px;padding:11px 13px;border:1px solid #b9c4cf;border-radius:10px;color:var(--ink)}
+.lockcard input:focus{outline:3px solid #6bbcca;border-color:var(--teal)}
+.lockcard label.sh2{display:flex;gap:8px;align-items:center;font-size:13px;color:var(--muted);margin:10px 0 16px;cursor:pointer}
+.lockcard .btn{width:100%;justify-content:center}.err{min-height:20px;margin:10px 0 0;font-size:13px;font-weight:600;color:var(--c4)}
+.logo{display:block;border-radius:10px;flex:none}.credit{margin-top:14px;padding-top:12px;border-top:1px solid var(--line);text-align:center;font-size:12.5px;font-weight:600;color:var(--muted)}
+@media(max-width:700px){.hide-sm{display:none}}
+.rec{border-left:4px solid var(--c2);background:#f6f8fa;border-radius:0 10px 10px 0;padding:10px 12px;margin-top:8px}.rec.k3{border-color:var(--c3)}.rec.k4{border-color:var(--c4)}.rec b{display:flex;justify-content:space-between;gap:8px;font-size:14px}.rec small{font-weight:700;font-size:11.5px;color:var(--muted);white-space:nowrap}.rec p{margin:3px 0 0;font-size:13px;color:#33424f;line-height:1.5}
+</style>
+</head>
+<body class="locked">
+<div id="lock"><form class="lockcard" id="lockForm" autocomplete="off"><img class="logo" width="72" height="72" alt="Logo Teknik Industri">
+<h1>Masuk ke ErgoScan AI</h1><p>Masukkan kata sandi untuk membuka aplikasi.</p>
+<label for="pw" style="font-size:13px;font-weight:700;display:block;margin-bottom:6px">Kata sandi</label>
+<input type="password" id="pw" required>
+<label class="sh2"><input type="checkbox" id="showpw"> Tampilkan kata sandi</label>
+<button class="btn" id="pwBtn" type="submit">Buka ErgoScan</button>
+<div class="err" id="pwErr" role="alert"></div><div class="credit">Dikembangkan oleh angkatan TEKDUS VERTEX XXV<br>Teknik Industri</div>
+</form></div>
+<header class="bar"><div class="wrap">
+<div class="brand"><img class="logo" width="40" height="40" alt="Logo Teknik Industri"><div>ErgoScan AI<small>Analisis postur kerja dengan RULA dan REBA</small></div></div>
+<span class="pill"><i class="dot busy" id="mdot"></i><span id="mtext">Memuat model</span></span><span class="pill hide-sm">Angkatan TEKDUS VERTEX XXV</span><span class="pill">Prototype</span><button class="btn ghost" id="lockBtn" style="padding:5px 12px;font-size:12.5px">Kunci</button>
+</div></header>
+<main class="wrap">
+<ol class="steps" id="steps" aria-label="Tahapan analisis">
+<li class="active"><span class="n">1</span><span class="t">Ambil gambar</span></li><li><span class="n">2</span><span class="t">Deteksi sudut</span></li><li><span class="n">3</span><span class="t">Isi faktor</span></li><li><span class="n">4</span><span class="t">Analisis dan laporan</span></li>
+</ol>
+<div class="bench">
+<section class="left card">
+<div class="stage" id="stage">
+<video id="video" autoplay playsinline muted style="display:none"></video><canvas id="view" style="display:none"></canvas>
+<div class="empty" id="empty">
+<svg viewBox="0 0 160 220" width="104" aria-hidden="true"><g fill="none" stroke="#6f8497" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><circle cx="80" cy="30" r="14"/><path d="M80 46V110M52 62H108M52 62L40 96L48 128M108 62L120 96L112 128M68 110H92M68 110L64 160L66 206M92 110L96 160L94 206"/></g><g fill="#ffb547"><circle cx="40" cy="96" r="5"/><circle cx="64" cy="160" r="5"/></g><g fill="#3dd6e8"><circle cx="120" cy="96" r="5"/><circle cx="96" cy="160" r="5"/></g></svg>
+<h2>Posisikan seluruh tubuh dalam bingkai</h2>
+<ul><li>Kamera sejajar dan tidak miring</li><li>Cahaya cukup, sisi tubuh terlihat jelas</li><li>Foto diproses di browser, tidak diunggah</li></ul>
+</div>
+<div class="hud"><span class="pill"><i class="dot" id="dot"></i><span id="status">Memuat model deteksi pose…</span></span><button class="btn" id="reset" hidden>Foto ulang</button></div>
+</div>
+<div class="dock">
+<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" id="startCam">Aktifkan kamera</button><button class="btn ghost" id="stopCam" disabled>Matikan kamera</button></div>
+<div class="shot"><button class="shutter" id="capture" disabled aria-label="Ambil foto"></button>Ambil foto</div>
+<label class="btn ghost" for="upload" tabindex="0" id="upl">Upload foto</label><input id="upload" type="file" accept="image/*">
+</div>
+</section>
+<aside class="card panel">
+<section class="sec"><div class="sh"><h2 class="t">Sudut sendi</h2><div class="key"><span class="l"><i></i>Kiri</span><span class="r"><i></i>Kanan</span></div></div>
+<p class="sub">Dihitung otomatis dari titik tubuh pada foto.</p><div id="metrics"></div>
+<p class="foot">Skala 0°–180°. Batang tubuh diukur dari sudut bahu–pinggul–lutut. Sudut 2D sangat dipengaruhi posisi kamera.</p></section>
+<section class="sec"><h2 class="t">Faktor tambahan</h2><p class="sub">Tidak bisa dipastikan dari foto, jadi isi sesuai pengamatan.</p>
+<div class="fl" id="l1">Berat beban / gaya</div><input type="hidden" id="load" value="0"><div class="seg" data-for="load" role="radiogroup" aria-labelledby="l1"><button type="button" role="radio" aria-checked="true" data-v="0">Kurang dari 2 kg</button><button type="button" role="radio" aria-checked="false" data-v="1">2–10 kg intermittent</button><button type="button" role="radio" aria-checked="false" data-v="2">2–10 kg berulang</button><button type="button" role="radio" aria-checked="false" data-v="3">Lebih dari 10 kg</button></div>
+<div class="fl" id="l2">Postur statis > 1 menit atau gerakan berulang ≥ 4 kali/menit</div><input type="hidden" id="muscle" value="0"><div class="seg" data-for="muscle" role="radiogroup" aria-labelledby="l2"><button type="button" role="radio" aria-checked="true" data-v="0">Tidak</button><button type="button" role="radio" aria-checked="false" data-v="1">Ya (+1)</button></div>
+<div class="fl" id="l3">Coupling / kualitas genggaman (REBA)</div><input type="hidden" id="coupling" value="0"><div class="seg" data-for="coupling" role="radiogroup" aria-labelledby="l3"><button type="button" role="radio" aria-checked="true" data-v="0">Good</button><button type="button" role="radio" aria-checked="false" data-v="1">Fair</button><button type="button" role="radio" aria-checked="false" data-v="2">Poor</button><button type="button" role="radio" aria-checked="false" data-v="3">Unacceptable</button></div>
+<div class="fl" id="l4">Aktivitas (REBA)</div><input type="hidden" id="activity" value="0"><div class="seg" data-for="activity" role="radiogroup" aria-labelledby="l4"><button type="button" role="radio" aria-checked="true" data-v="0">Tidak ada tambahan</button><button type="button" role="radio" aria-checked="false" data-v="1">Memegang alat > 1 menit (+1)</button><button type="button" role="radio" aria-checked="false" data-v="2">Diulang 4 kali/menit (+1)</button><button type="button" role="radio" aria-checked="false" data-v="3">Gerakan besar dan cepat (+1)</button></div></section>
+<section class="sec"><h2 class="t">Hasil klasifikasi komponen</h2><div id="summary" style="margin-top:10px"></div>
+<div class="note"><b>Bukan skor akhir resmi.</b> Tabel kombinasi akhir RULA (A/B/C) dan REBA (A/B/C) belum tersedia lengkap, jadi aplikasi ini hanya menampilkan klasifikasi komponen. Verifikasi oleh penilai yang memahami metode RULA/REBA.</div></section>
+<section class="sec"><h2 class="t">Rekomendasi perbaikan</h2><p class="sub">Saran umum berdasarkan komponen dan faktor yang bermasalah. Sesuaikan dengan kondisi kerja di lapangan.</p><div id="recs"></div></section>
+<div class="acts"><button class="btn" id="analyze" disabled>Analisis postur</button><button class="btn ghost" id="download" disabled>Unduh laporan (PDF)</button></div>
+</aside>
+</div>
+</main>
+<footer>ErgoScan AI – prototype edukasi Ergonomi<br>Dikembangkan oleh angkatan TEKDUS VERTEX XXV, Teknik Industri</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/@mediapipe/pose/pose.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script>
+const $=id=>document.getElementById(id);
+const LOGO='data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAQDAwQDAwQEBAQFBQQFBwsHBwYGBw4KCggLEA4RERAOEA8SFBoWEhMYEw8QFh8XGBsbHR0dERYgIh8cIhocHRz/2wBDAQUFBQcGBw0HBw0cEhASHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBz/wAARCAEAAQADASIAAhEBAxEB/8QAHQABAAMAAgMBAAAAAAAAAAAAAAYHCAQFAgMJAf/EAFMQAAEDAgMFBAEPCQUGBQUAAAECAwQABQYHEQgSITFREyJBYXEUFxgjMjNCQ1JWYoGRldIVFlRygpShsdMkN3WzwQk1U3SSsiU0NnO0Y4Wj0fH/xAAcAQEAAgMBAQEAAAAAAAAAAAAABQYBBAcDAgj/xABGEQABAwIDBAUJBQUFCQAAAAABAAIDBBEFITEGEkFRE2FxgZEVIjJSobHB0fAUFiOT4SQzQlNiNENUY4IHJSZzkqLS4vH/2gAMAwEAAhEDEQA/AMa0pSpVaiUpSiJSlKIlKUoiUpSiJSlKIlKUoiUpSiJSlKIlKUoiUpSiJSlKIlKUoiUpSiJSlKIlKUoiUpSiJSlKIlKUoiUpSiJSlKIlKUoiUpSiJSlKIlKUoiUpSiJSlKIlKUoiUpSiJSlKIlKUoiUpSiJUyyswKrMfHNrw/wBsphh8qckPJGqkMoG8sjzPIeZqG1OMoccIy8zBtF9fSVQm1KYlAc+xcG6sjzHBX7NaOJmoFHKaX95und7bZe1esG50jek0uL9i2xIyryswRh52VcMOWRi2wW952XPaDqtOWqlq1KiT4eJPAVUrua+z626tCcHNuJSdAtFkQArzGpB+0V3m14uXLy5scmC4XbUq4IcfW0dUqCm1dkrXoSeHmRWLa5vsngHlaiNbW1Mhc4kWDyLW56m517LKbxGs+zy9FExoAHJaz9drZ/8AmUn7lb/FT12tn/5lJ+5W/wAVVhk5s14pztstxuthuFoix4En1K4mc44lRVuJXqN1ChpooV2Wa2yjjDKDB0jFF6udkkwGHW2VNwnHVOErVujQKQBpr51ZfuhQ3t08t/8AmH5LR8pTWvut8FPfXa2f/mUn7lb/ABU9drZ/+ZSfuVv8VdRYdhrMDENitl4i3rDaI1xjNSm0uPPBaUuICgDo2RroagNi2dMTYgzbvWWka4WlF8tDSnXpDi3BHUEhsndIRvfGp5gcjQbIUJ/v5fzD8k8ozeq3wVq+u1s//MpP3K3+KnrtbP8A8yk/crf4qqnAWzpivMG74shQpVrhQ8LOuMT7nPdW3FC0KUFBKgkk8ElXEDROhOmor05VbP8AiLOT85The4Wp0WEoCjIW42JW/v7hb7nwuzPut3mNfGn3Poh/fy/mH5J5Sm9Vvgrc9drZ/wDmUn7lb/FT12tn/wCZSfuVv8VUxlNkbiTN/El3w/a3oVuuVpZLslFzK290hzsyjRKVHeCuYPSvZlpkTiHNOHiyVaJ1sjt4YTvShLWtJc4OHubqTr70rnpzFZOx9EP7+X8w/JPKU3qt8FcfrtbP/wAyk/crf4qeu1s//MpP3K3+KqWwRknfseZdYnxzbpluatWHUrVJZkLWHl7rQcO4Akg8CBxI41yGMhsQ+tK5mZcZ9rtdgJIjMzFrEmZx3UdkgJIO+dQnUjUAq5cafc+i/ny/mH5J5Sm9Vvgrh9drZ/8AmUn7lb/FT12tn/5lJ+5W/wAVZLUd1KlHkkE1Z+ZeRmIMrbNhS63ebbZEfEyN+KmItalNjdQrv7yRpwcHLXkaydjaIZdNL+YfknlOX1W+CuX12tn/AOZSfuVv8VPXa2f/AJlJ+5W/xVUGcuz/AIsyPRbH7+qFKg3ELDUuAta20rSNS2reSkhWnEeBAPQ16cycjMQZXWTCd2u022vx8To7SKmItalNjcQrv7yQBwcHLXkawNj6I2tPL+YfknlKb1W+CuX12tn/AOZSfuVv8VPXa2f/AJlJ+5W/xVxHdgbMlLKlt3jDDqgNQgSHgVeWpa0qgMcZdYky4xGcP4mtq4FxISpAKgpt1CjoFoWOCk6+I6EHQ8Kw3Y+hdpPL+YfkhxKYatb4LRXrtbP/AMyk/crf4qeu1s//ADKT9yt/iqlM5clb7khcrbAv8y3SnrhGXKbVAWtSUpSrdIO8lPHjXvzRyKxFlREwvIusq3zPzkbU5EbgKWtY0DZ3VBSRxPaJAA141kbHURt+PLn/AJh+SeUpvVb4K5PXa2f/AJlJ+5W/xU9drZ/+ZSfuVv8AFXTQNhjMmZZUTXZtgiXJxouptT8lfb6fJKgkpB8OZAPjUAyz2dcX5n4mxHhyIqFarth7dE1m5qWgpUVKTujcSrU6pJ6EaEa1j7oUP8+X8w/JPKM3qN8FbHrtbP8A8yk/crf4qeu1s/8AzKT9yt/iqNY12LsdYEwnecS3C74eeg2mMuU83HdeLikpGpCQWwNfSRXFy62PMbZmYMtWKrVdrAxb7mha2m5TrocSErUg7wS2RzSeRrH3QobX6eX8w/JZ8ozabjfBS/12tn/5lJ+5W/xU9drZ/wDmUn7lb/FVI5uZJYuyVmxmMTRWDHlhRjTYbnaMPbvFSQSAQoAg6EDhxGte/NfJC/5Pw8OSr1Ntslu/srejiEtaigJCCQveSND7YOWvI19DY6iNrTy5/wCYfkseUpvVb4K6ms19n1xxKVYNbbSo6FarIghPmdCT9gq37blplZjCxszrbhnD8u2TUbzciNHCd4eSk6KSQeHgQa+dVbS2OkXAYFvan9/8nquX9l3uRV2ae008td369arG1uADCqH7bSVMgLSBYvJvflpmNey63sOrPtEvRSsBB6lnjPLLNrK7GyrbDdcctUxkS4ZcOq0IJKShR8SlQI18QRVaVbO0Tj9jH2YshcFQXbLS36gjuDk7uqJWseRUSB5JB8aqauhYG6pdh0Dqz94Wi/Pv67a9ah6sRiZwi9G+SUpSpVa611s84pgZmZfXbLPEau1XGjKQwVHvLik8N36TStNPLd6VmDF+Fp+CsS3Kw3JOkuA6WyoDg4nmlY8lJII9NeWDcVz8EYntl/tqtJUF0LCCdA6nkpB8lJJH11praKwrAzHwFaczsOJ7UsR0mRujvLik81fSaWSD5FXSqQP9w4zbSCqPc2T/ANvf1BSn9rpv64/a39FS+zxMks52YBZbkvoZcvDG+2hxSUq58wDofrqY7aMySc+cTRjJfMYRYZ7HtFbmvqdPHd10/hVPYIxVIwNjCx4lix2pEm0SkSm2XSQhak8gSOOnortM2MxpmbWNrhiq4Qo8GVNaaaUxGUpSEhCAgEFXHiBrVz3fPv1KNv5tlu7Mx/LNjKPKn1ybhfIcdVtZEM2hx5KlL9TNb+92Q5aaaa+dUpsfuWx3aaxGuyPSnrKYM71C5LUpTymO2a7MrKuO9u6a68a4Vi258T2LD9psycH2CQxbYrUVtx550qUG0BAJHIEgeFQKx7Sl5sOct5zNYsNsVcbrGMZcEuOBhsbrSdUkcdfahz6mvIMdukWX0XC4K0ptCMuJ2d7l62JScOG8y1YmKf8AzRV26+339PAO+7+gE6d3WopsGXBdqsOa89tCXHYkeK+lCzoFFKJCgD5cKpLLvaTxFl3fMXzGLbb7jbMUvuyZlpmKWY6XHFKJUnTj7lRQdfdDTXkK4uWefs3KlrGkax4dtxg4oAQY7z7pENADgCEK5qADpHe490Vno3bpam8LgreeTNnw3jLFS86MKuNsxsWWhEe4wR7pqYhxJUTp8LQFKupSlXwiaoLY4/3Bnr/7Q/7ZVUTkdtEYlyLRco1qjRblbZ4QpcOYtSUIdSNO0SU8QSngfA6DpXqyrz7u2VMLGMW32iBNRihO6+qQ4tJZ4ODu7vP308+grHROAI7E3xkVoPZBTZFbOWZicSqeTh0vrFwLPuxH9St9pp+zry410O3Q3iBFwwf6n9T+twmGlNoEH3kPbve3tOGvZ7u5pw3NdPhVSeAs8bpgDLLFeBIlqhSYOJEuJelPOLDrW+yGu6BwOgTrx8a50DaDuwygeyyvVlt97soBESTKdcRIhDmjcKeHcVqU6+B3eXCvrccH7yxvDdsqcd95d/UV/KtpbY393uRn/Ln/ACI1YvUneQpJPugRrVsZp58XXNayYPtU+0wYTWF0bjC47i1KeG42nvb3Lg2OXU16OaS4HkvkHIhb/wA55mGcb3iPk5idCGBiu1OSbZPJ4tS2laJA15KA7yeu6pPjVC7bdqeseEcmrXIWhb8EORnFt67qlIajpJGvhqKz3nFn5fM4MRWG/SIMazT7I2URl291ZIVvhYXqriCCkaaVyM4toe/Z1QsMsXu2QI71iUtwPxVL1kLUEBRUk8E+410HWvFkTmkFfZeCCr126bne7fmFgM2KZc484250si3uOJcLnap3d0IOpV0rz2xzIXltk3JxIlDeMDp6s1ACwexbL+unRzc18Aa6Fz/aAYwUnVvB2HUvJGiHFOvK3f4g/wAazrmVmfiXNrEKr3iiaJMkI7JpptG4zHb113EI8BrxJJJPiTWWMdlcaI5wzstKf7QeK+5inBL6GXFMvWyQy2tKSQtztEndB8ToRw58a7fbKnSsPIyPkss71ytja5CY6kkkuN+piElI4+6TpUHwTtwYrw3hyBZ7zh214gXbkJRHmyHVNPaJGiSvRKgpQHDeGhPjx41VOYee+L8xse27GUyS1BuVpUg21uGkhuHuq3hu72pUSriSefLloKNY7IEaIXDPrWsZt7yv2hMc2lci6YvwBm0YgjRm9XI7yQUKUEjUbigUqUQe4VA1kjHmFr5ljm5ccOXC8SJdwizmA5OQ8sKlIWULQtRKtdSlQ1BJ0OvE1dLW3VfShqbJwFhiRiZprskXY74UBp8nQqA4nuhYHGs2YhxfdsV4sl4ovMj1XdpkkSnnCN0KUCNEgDkkBISAOQAr6ja4HPRYcQVqLb/mSWsxcMMNyX0MOWdW+2hxQQr29XNIOh+urEwph2wYn2MsDW/EmMFYTtyn94XJKgO+JL263qSPda/wrJWduddzzwxBbbxdLXDtz0CKYiW4i1rSpJWV6ne8dTXtu2eV0u+SlpysdtMJFrtryXkTUuLLyyHFr0Kfc6arI+qsdGd1o5LO8Lkq+9tu6M4VwHgHLRBuNwcgsCZ+WJx3i+htpTIG/wDCWSrVXQbvPWvTtzf7gyi/w+R/2R6o3Heet0zFy1w9g2+2mC+9YQlMW89ov1VuhO4Qoe5OqN0HqUg86/M4c9LrnJCwxFuVpgwE4fZWyyqK4tRdCg2O9vctOzHLqaNYRu9V1guBuoHhPDE/GeJLbYbajemT3Q0kkcEDmpZ8kpBJ9FbFznxRBySyngYSw8vsbhMYMKKQdFoaA9ufP0jvHj8pflXR7LeAI2FsMT8wb5uMLlsr9TOO8AxETxW55b5T/wBKR1rOOamP5GZWNbhfHd5MVR7GGyr4qOnXcHpPFR81GqNP/wARY2IBnT0pu7k5/Lu+B5hSrP2Kl3/45NOoKF6ADQchSlK6AodKUpRErS+ypmIyzLmYAvBS5brqFuQku8U9oU+2M+hadTp1B61mivfCmSLdMjzIjy2JUZxLrTqDopC0nVKh6CKisawuPFKN9I/K+h5OGh7j7Lhe9LUGnlEg+gp1mtlx62+YL9lfcW3Z3nEvxJRTvf2VSufmUcQfNPnWm2NkzLt2I3ITcb26wpsOB8TGwlaSNd73GmhHGuuxlDj7RmSUTEVuZR+dFoCnCyj3QdSB2zPoWAFp/Z864WzjjNrH+Artlxd5S0So0VaIruvfVFVw0HUtqIGnySB4VzzEsUxSowts0cro5ad25MBrwAf16dmZtkFOUtPTNqtyQXY/Np+C5vscMoPnPK++GPw1+exxyg+c8r74Y/DVI36xSsN3ibap7KUS4bhbWN3gdOSh5EaEeRrrt1PyU/ZX0yDEntDm4g8g/XNX5ux9C4AjQ9X6q/8A2OOUHznk/fDH4a7ZnZJy8kNIdZm3txpY3krRNQpKh1BCOIrNW6n5KfsrXOzm+47lwlC1qUlma+hAJ9ynunQeWpP21FYzPi2HU/TsrXuzAt2rSxDZikpIulaAc7aKPexDwB+lX798R/Tp7EPAH6Vfv3xH9Or7pVV+9WM/4l/ioXydS/ywqE9iHgD9Kv374j+nT2IeAP0q/fviP6dX3XGn3GHaojkufKYiRGhqt59wNoT6VHhWW7U4042FS8ntWDh9KMywKjfYh4A/Sr9++I/p09iHgD9Kv374j+nV0WHEVqxRbUXKy3CPPgOKUlL8de8kqB0I8iOlV/nRnTGyijWr/wAO/KU64rXux+37LcbSBqsnQ+JAA069K3KTGdoqupFHDM8yG4texy1ve1rW4rykpaGOPpXNG7zUX9iHgD9Kv374j+nT2IeAP0q/fviP6dd1kxnzGzam3SA5avyXOhNpfQ36o7UPNk6KIO6NCk6a/rCrTvN6t+HrbIuV1mMQoEZO86++rdQgcuJ9PDSs1uMbR0VSaSomeJMsr310ta979SRU1DKzpGNFlSXsQ8AfpV+/fEf06exDwB+lX798R/Tq7rTebdfoTc21zo06G57l6M6HEH6x/KubWm7ajG2EtdUvBHWvUYfSEXDAqE9iHgD9Kv374j+nT2IeAP0q/fviP6dX3Svn71Yz/iX+Kz5Opf5YVBObI+XrSFLcmXxCEAqUpU1AAA5knc5V03sdsnPnVI++GPw1ZufT62Mrrv2a1J7RbDatDpqkuJ1HoNY13R8kfZVpwSpxbEoDM+te2xtl2A/FTOHbM0lXEZHADO2iv32OuTvzpkffDH4aex1yd+dMj74Y/DVBbqfkj7K5Vstki8XGLb4THay5TiWmmwPdKJ0FS7qfEmgk177DsW+djqEC59y0MvZPy4MJUsXO8pi9mXPVAmtqQEaa7+u5oQBxrMeV2XPrj5gsWKK6t20NuKekygnd/sqFe68isaADqryq98/cUt5ZZbWfLW1yy5Plxv7a6DxTH1JV6O0XqAPkg9alOU+HoOQ2UE/FN/a3LnMZEyUg8FgEe0Rx594aj5Sz0ryosXxGjwqSplmdJJO7chB14jet36cwOaoVVS0z6voogAxmbj1KN7VWYbNjssLL6zFDPbtIXMQ1wDMZPvbPlvaAkfJSOtZErtMSYhnYrv1xvdzc7SdPeU86fAE8kjyA0A8gK6ur/s/g7cJoWUwzdq483HX5DqChKypNRKX8OHYlKUqbWqlKUoiUpSiK5tm7M38wsbIgTX9yx3spjvlR7rLuujTvlxO6fJXlUhzkw7OyOzct2MrA12dunPqlNNjggOfHxz9FQJI8lfRrPHPgeVbIwJPj7RGSk3C10fT+ctoSlCH3Pdb6Qewf9BAKFftdRVG2ghbhla3Fd28Ug6OYcN05B3doeqw4lStG4zxGnv5wzb28lzc5LFBx/gy15iYfHao9TpU/ujvKYPifpNq1SfLXpWdqtbZfxy7ZL1dMtcRN9miQ476nYf8Ai3xqHmDr4KAJA6g/KqO5o4GcwFiqRBQFG3P+3wnD8Jon3OvVJ7p+o+NQFGx2G1T8JlNwPOjPrMOnh8+AXUNlsWFXTiJ/pD6I+uHYoXWs9mwE5ev6AnS4veH0UVkyuwhX662xkswrnNislW8W2JC0JJ66AjjXpjOHOxGm6Brt3MG/Yp/EKQ1cPRA2zX0D3VfJP2V+VmTIuw37F11XebpeLquy29YAbXLc3ZL3MJPe4pTwJ68B1qebSGNMQYIy9MuwDsnZchMR+ak9+KhST3kj5RI3QfDXrpXO34G44gzDYpA57iBfQAn6+Gqo+JRtoN7edvbozsPYreSoKGoII101B4VjTbKkOqxnh2OXVlgW0uBoqO6FF1Q3t3lroBx8qpjCOZeLMCvrdsN8lxUuElbKldo0snxKFapJ89Na6G73iffbhIuN0mvzJz53nX5CypSj5k+HlyFdR2d2HmwjEhVvlDmNBtkQSSLZjQW7SqdW4s2pg6MNsSpVlzmviPK+XLesb7SmZaN16LJSVsrV8Fe6CNFDqDy4HUV1+Osf33Ma8out/kNvSm2gw2Gmg2htAJOgSPMk6+NSHBGRWOMetNybfaTGtznFM2ersWlDqnUbyh6AR51cFs2MJKmwbni9ltzxREhFYH7SlD+VTlbjGz+H1bqiZ7BNoSBvO7Dug271qRU1ZNGGMB3fAe1Z1wdjG8YDvzF7schLE9lKmwVoC0KSoaKSpJ5g/wCgqRZjZy4ozQZgx70+w3Eh95MaIgttrc/4igSdVacB4Dw5mrruGxe6GybfjFCnPBMqAQD9aVn+VVNjbZ8x3ghp2VItguFub1KpVtUXkpHVSNAtI89NPOvmlxrZ7Eats8b2GYZAkbruwFwF9VmSlrYIyxwO71Zj2KS7JEh1rNVbCHVpZet0grbSohKyCggkciRW5lKSlJUogJHMk6AV8qoM+VbJbMyDJejSmVBbT7CyhaFDxChxFSXFuZ2Lscobbv1+mTGGwAljeDbXAcyhOgJ8zqaidptipsZxBtUyUMbYA5EnLlz7yLLYoMVbSwmMtubr6Y1+7ivkq+yqN2Xsa4hxhgiWm+avtWt9MSLOWdXH0hOpSrqUapG9468eI1qK57YcvWE7oi92u63NFmuCyFtolubsZ7nujvcEq4kdDqOlcs8guZiT8MlkAc02B1B4+75aq5YWxuIbtnbu9pcexWbtBApyvuOqSNZEccv/AKgrHddhLvt1nsFiXc50hkkEtvSFrSSOXAnSuvroGC4Y7DacwOdvXJPLgPkrxh1GaSIxk3zv7kq+slrDBwhhy65k4h9qiRGF+pd7nuDgtY81HuJ9J61VuX2DZGOsURLS1vIjk9pJeHxTI90fSeQ8yKle03jQzrjaMr8MtbzENTSX47Hw3joGWB+qCCfNQ6VmsY7EKlmFRG29m8+qwa+On/1Qm1OLCjpjGz0nfVu/3LpMocPTs9M3rhi+/tb9tgvJlvtq4oK/iI4+ikJBPkn6Ve/atzNOIMRN4QgPb1us69+WUng7KI5ehAOn6yldKty4vw9mnJFuPHU0u/vDcQr/AI85wd5fmlAH2IA8aw2885IeceecU484orW4s6qWonUknqSdak8BgbjGInEw20EPmQjhlkXfLu4tXL6txpoBBfz3Zu+X18V4UpSuhKHSlKURKUpREpSlESpvlPmC/lpjaBe0b6oWvYTWU/Gx1Eb3DqOCh5p86hFK8KqmjqoXwTC7XAgjqK+o3ujcHt1C0/tN4LNsulozPwy9oxMUyp6TH5IeACmXx5KAAPmB1qzpC4u0Lk/Eu0NDab/FBUG0/FykDRxr9VY0I9KagWzjiuBj/BV3yuxGrtUJjr9Sbx7yo5PeSn6TaiFJ8iPk1FcnsQzsjM3bhg6/u7ltnPJiPOK4IDnxEgdEqBAPkr6NcpqaKodTvoSb1NF5zD68Xxyyt2DiVZ6KtNLUMrIsmv16nfqoMpKkKUlSSlSToUqGhB6GuRboEi63CLAiI35Up1LLSeqlHQfzq39oPAH5BvoxDCa3bddFkPpSODUjmfQFDj6QquHs7WBN2x6Z7id5q0x1PjX/AIiu4j+aj9VbHlaN2HmvZpa9uvl45LrX25jqU1LeXt5eK0ZBRYMrMIQIk24RLfbYaUsmTJcDaXHVcSST4qVqf/5VU585vYKmZZXi2QLrbr3NuaRGajxXwstq1Cu1VpyCd3UdToK6HbGi32RZcPux4yl4diurXKeQddx86Jb3x4J3d4A8tTp01x/WtslsnBiEUWLzykv3i6wtqDxOt+PYVyLFcVlbI+G2vE9eq/QkrUAkEqJ0AA1JPTStlZGbN0OyRYuIsZQ0Sbw4A7Htzw3m4g5grTyU55HgnzPKutlPLZvEuJZGKbiyHLfZFJTGSsapclEag+e4nvelSelbLvN0Ysdon3OSFmPCYXIcCBqopQkqOnU6Cvfbnaeds3kihNjlvEa3OjR8e23O/lhNAwt+0zacPmuaByA9Ari2+5Q7rFTKgyWpMdSlJDjSgpOqTooekEEEVxsOYitmKrXEutoltyoMjQocQeR8UkcwoeIPEViTDWad6yyxxenYK/VFteuD/qmA4o9m6O1V3h8lenJQ+vUVTMB2UqcZbUxxHdlit5pyvqCDyOWV+w21EjW4pHSGNzs2u4juzW6JkyPb4r8uW+2xFYQXHXnVBKG0galRJ4AAV+xpLUyOzJjuJcYeQlxtxJ4KSoagjyIIr5+Z2Z9XfNFx63xkuW3DLWpRCC9VvqHw3SOB48kjgPM8a3PYrhEtOB7TOnSWo0ONbWHHX3lBKG0hpOpJPIV54xsxUYTSwS1B/EkJ80Z2ta3aTfh7V601eypkc1not4qo869nK3YzjSb1hmOzBxKkFamUAIZnHoRyS4fBQ4E8+oxHJjPQ5LseQ0tmQystuNOJ3VIUDoUkeBBGlfTnBmMbZj2wNXyzl1VueddabW6jcK9xZQVaeAJGo146c9KzHtb5atwZUTG9vZCUS1iLcUpHDtdPa3f2gCk+YT1q5bE7SVENT5HxAnk2+rSP4T1cuRy45ReK0LHM+0w9/X1qVbOWbeDrXlxGst0uVvss62urSsSnggSd9RUHQTzJ10I8CnoRVzynMOZqYVuUKBc4dxt8gFhT8V0OBp0AFJ1HJSTuqr5mVq3Y3h35lzEckxlJwzJQhIeWdAqSg6aIHj3SQo+GiRzr72u2TgpI5sYhlLX7wdY2tcnOx1vqR4LOFYpL0kcNtOI6tFVFzt0i0XGXb5aNyVEdUy6nopJ0NcWre2jLAm1Y7RcG07rV2jpeOnLtEdxX8Ak/XXpyIwB+dmJhc5jW9abSpLigocHnuaEeYHuj6B1r2ZisYw8V8mlr9/LxyXYG1rPsoqXaWv38vHJTyyiNkFlFOxLcWkHEFwSkoYXzLqgexZ9A4rV+10qA7LeApGJcRXHMW+lT5YecEVx746Uri69x+SFEDzUfk10ec2JJ+d+bdvwbh9ztLfBfMRlY4oU78e+fopAIB6JPyqs7PXFUHJ7K63YHw6rsZk6P6kaKTotuMODrp+kskjXqpR8K0hBUx0zaNv8Aa643d/RHy6ha/dcagLk9ZW/bKp9ZL6DNOt31p3Kgc/8AMw5j45eMR0qsdq3osEA91fHvu/tEcPohNVTTlwHKldVoKKKhpmUsAs1gsPn2nU9aq8srpXmR+pSlKVtrzSlKURKUpREpSlESlKURdvhfEc/CGIbdfLY5uToDwdb15K05pPkoEg+RrT2f+HIGaeXNozOw63vuxo4MpCfdGOT3gr6TS9dfIq6CslVozZXzGatt4lYHu6krtV73jGS7xQl8p0U36HE8PSB1qpbT0ssPR4xSC8kGZHrM/ib3DMcs+KkKCRrr00nov9h4FW3k9imJndlTKw/e3d+6wW0w5azxWdB7TIHnw4/SSetc3Z9wrKwwcXx7g1uTWJrcRR8CEIKtR5HfBHpqhHUy9mfO8LQHVYck8QOfbQXFcR5qbI+1A+VW3oTkWS0iZFU041LSh0PN6aOpKRuq18Ru6aeVcw2ljFC1xpM6aqs9vUbgkfp2DgVbsKxGQ0slHJqLX7uPeonmTjHDWFsM3MYgnW9CX4rqUQpKgpUklB0QG+agToOWlfNNPuU73A6camGarcprMvFgmJeS+blII7cHeKO0O6Rrx3dNNPDSoer3KtOehrp+yGz8eEUm82QvMoaTwAy4a89eKqWJVhqZMxbduF9EtnzDyMO5R4baCAl6ayZzx6rdO9/27o+qu/zTd7HLbFq+lskfxQR/rXJy7UheAMKqb03Da4umn/tJrqc6XexypxcrrAWn7SB/rXF2PdU46179XSj2vVneBHREDg34LJeRmNbxhbHtmgQJJEC7TGY0qMvi2sKUE72ngoa8CPQdRUIxN/6nvf8Az8j/ADVV22WH95WEP8Wjf5grqcUcMUXv/n5H+aqv0pFBFHi8kjGgOdG2552c4C/PLJc8c9zqVrScg428Aq/kcn/2v9au/aEx5e5061YRVKLdht9sgOpjN8A84uOhW858rTXQDkPTxqkJHJ/9r/WrLz3/ALwB/hNt/wDiN1EVkMcuI05kaDutkIvwN2C/bmVKROLYX2OtvitX7KL3a5N29P8Aw5stH/5Nf9anObWHkYoy1xRbFpClOQXHG/Jxsb6D9qRVcbIb3aZSuI196uklPo1CD/rV2XlSEWe4qc07NMZ0q16bh1rg+NyOpsfmkZq2Qkdu9dW6lAfRNaeLfgvldrvp1HDeHDy1r6KZK42w3iPA1gg2mbb0zokFpuRb2VBC2HAkBftfA6a6nUag686+dSPcI05aD+VdzhRmVIxRZm4KH1zPVbJbEcEuD2xOpG7x5V2nanZ+PGqUMfIWFlyDqNOIy96q2H1jqWS4F75LbG0bh+RfImFEwWS7OdnriNpHwi4jUD0ao1rgZo4gi5D5RRrBaHgL7ckqjsup4KK1D26R9QOg8ynpV6XBMNvSbM7JKIJW+HnOTI3SFL18O6Tx6a1iT+17TGd/xqMOx/q7GC2r+CnCftX9GuV7MsFcxv2vKmprvf1m5LR+nHMcQrjimJSCkjo49STbv493xVk7MmBomCsH3HMO/FMcyo61MOO/EQ0cVL4+KyPrAHWs0Zk45l5i4xuV/lBSEPq3I7JPvDCeCEfZxPmTWhdq7MRq3woWXtnKWmwht6ehrgltsadix6OAUR0CetZProuylLLVyS47Viz5vRHqsGnj7QAeJVUxCRsYbSR6N16ylKUq7KLSlKURKUpREpSlESlKURKUpREr2R33Yr7T7Dq2n2VhxtxB0UhQOoIPUEA166VggHIoti4iYa2kMj495iNoOLrHvKU0gd4vJSO1bHk4nRafPToa92ydmZ+WLG9gy4PazrUguwis8XIxPFHpQo/9Kh0qjtnrM31uscsomPFFju5TGmanutHX2t39knQ/RUelS7OvDc7JXNi3Y1w82G4E58y2kp4IS98cwdPgrBJHko9K5fWYM0Om2ffk195ICeDh6TPrgSdSFPRVRs2sGoyf2cD9cVqnMXCuHMT4ZuKcRRIC2GYziky5aQPUvdOiwvmnQ6Hga+Zw4AakEjmR41q7acxPNxXlzhC/2Scv80boo+qWE8NXtNWw4fHdKXE7vLeTr0rL1ns9wxDcmLbaob06fIO62xHTvrV9XgPM8BUjsBRSUWHSTTyZEnzTozdJBvfQnj1WXjjErZZw1jdBrzut8bN2JG8RZR2NG/vSLWFW94a8QWz3ftQUmuXtCzEQ8osQhSgDIDLCdfEqdTw+wGo1kJldcsnrHd7jiW8x2EzkIcfhhY7CLua99Th4FWh0OnDzNVLtAZwxceyI1ksbil2OC4XVyCCkSndNAQDx3EgnTXmTr0qp4VgoxLagy0B34GSB5cB5osd61+3IW1Gei3qus+z4duTZPLbAceV1XeWP95OEP8Wi/wCYmurxT/6qvn+ISP8ANVUgygtrtxzIw8tGiWIElM+S6r3LTLPfWtR8BoNPSRUWvE1FyvVxmtghuVKdeSDz3VLKh/A129hBxR9uEbb97nW9xVMOVML+sfcFB5HJ/wDa/wBasrPf+8H/AO1W3/4jdVs8N4upHM7wqzs7GjOu+HsSsd+2X2yw1sODkFstJZdbP0kqRxHmKiKk7uIQE8WvHf5ht4AnuKlI84Xd3xWidjWYh3L++RAoFyPdSop6BbSNP+0/ZVmZ44mRhTKvEs3fCX3oxhsDXiXHe4NPQCT9VYwyGzb9anFLrsxDjtiuSEszW2xqpGh1Q6keJTqdR4gnx0rUebuDfX9wRbJWEMSRHo8VxUhpoK1YlLKdAFKHFC0jXQEcN46gc65Rj+ECm2jbVVnmwSODt6xtla7TbQki3Yb81YqSp6SiMcWbwLW+Kwce6k7o10HAV9Hsm8L4dsGA7C/Y40AuSoLS350VIKpLhSN8lfM97UaeGmmgr57Yiw3dsJXV613uA/Ante6afTpqPlJPJST1GorQmy7iebhXD+Nr1c5y0YNtLCXVMK4gylHUBvoopABA5lSauG3VG+vwtstPJkCDYZh+8QABbU3OXBRmEyiGoLXt19llNdrDMz8iWJrBtve0nXZHazSg8W4wPBPpWR/0pPWudltZoWz7k1OxNe2QLzNbTKfaVwWpZGjEYefHj5qUfCqqyZw3OzuzauOMsQN9pb4L4lvIPFCnfiWB9FIAJHRI+VXo2pszfzqxWnDMB7etVjWQ8pJ4PSjwUfMIHdHmVVAxYQCYNmoTkLSTkc8rNv4Adx4Fbbqn0653HJg+Ko++XqbiK8TrtcXi9PnPKfecPipR8PIcgOgFcClK6uxjWNDGiwGQVeJJNylKUr6RKUpREpSlESlKURKUpREpSlESlKUROY0PEGtf5a3GNn9kzcME3Z9P5w2dtKWH3Dqru+8PfVxbV5emsgVLsssdysuMZ26/R95bLSuzlMpPvzCuC0+nTiPMCoDaLC319LenNpozvMP9Q4dh05aHgtuinEMln+i7I9iufZwxO1b73c8r8YQWHYsqQpUeLObS4hqYg99vRQ0727qPpJ+lWn5kPDWXNju99h2e229uLGW68qLHQyXAkahJKRx1Og9JrNO0xg9DcizZp4XePqWb2Kn5Mf4LmgLEgekAJPmlPWrOenSdojI4G0y24t4WpAlxydEKkNHVTSj8FKjooHzT51zLGKaHEX02Kb5jhmcGzDOzHAgOuOsDlwBOqnaeR0DZKcDee0Et6xwWacfZpYjzGlb93lbkJCt5qAxqlhr6vhK+krU+ioX/ABqdYfycxviS4PQ4tglMqYcLbz0xPYtNqB4gqVz/AGdaj+KcJXnBl1ctl7guRJSeKd4aocT8pCuSk+Yrt+H1GFwkUFC9gLRfcaRpzsPf3qlTsqH/AI8wOfE3Ujn4mteHsHjD2GXVvS7s0hy83NTZbUscxFbB4htJ90fhHyqBjnX5QcxW5S0jKYO3SSXG5J1J6+wWAAyAAAXlJKZCL6DIDkou574v9Y/zqf4HxbanLLKwbi4u/m1LcMiNMaRvu2mVpoHkJ5qQrktHiOI41AHPfF/rH+deNQ9XTMqWGN+WdwRqCNCOsfobi4UtG8sNwvJxKUOLShYWgKICwCN4a8DoeI16VJcEZg4iy8un5Qw/cVxXFadqye8y+Oi0Hgr08x4EV09lslyxHcmLbaYL86fIO62wwjeUr/8AQ6k8B41OcXZDY+wW0h+fYHpEVQBL9vPqlKCfgqCeIOvDlp0JrWrKihuKOre27x6LiMx2HVfcbJf3kYOXEcFtrA13sGdGBrNf7nZbdKcUlSHWJLCXhGeSd1xKd4EgajUeRFZ32jsRRX7zByxwbbo0eO1JQ7LjQGktpfmL0DbeiRoSkEE+ZHyamGBI9z2b8lbxeMQPAXW6OpdhWlXHsX1I3UpUfFRA3lgcAEac9a6DZZwE9fL1ccxr8ouhhxxMV1/4yQrUuvkn5IJGvVR6VyvD6enwyaqxUP36eFxEQubOedLc929r/wCoaKfne+obHT2s9w848QP1/RTzEMyJs15JR7bBcbViKWC024ObstY1ce/VQOXoQPGsQrWpxSlrUpS1EkqUdSSeZJ61ZWeWZKsy8cyZcdwmzQdYtvT4FsHi5p1WePo3R4VWlX/ZbCpKKlM9VnPMd5543Og7veSoevqGyybkfotyHzSlKVZ1opSlKIlKUoiUpSiJSlKIlKUoiUpSiJSlKIlKUoi1Ns14ug4ywxeMrMRkOxnmHFQgo8S0eLjafNCvbE/X0qOZT3+dkNnBcMJ353dtc15MR9xXBGp94kDyIUAfJR+TVG2C+TsM3uBeLa72U+A8l9lfhvA8j5EagjoTWoc87HBzeywtGZtgZBlwmNJjKeKgzro4g+bS9T+qSelc/wAVoIqSufDMP2asyP8ATLwd/q94ucgpinmdJEHN9OLMdbeXd7lqw6+Phw9FZk2tLNcZasN3CPBkvQYrT6Hn2mypDRKkEbxHuddDxPSpXkLmHJzKy3ftarkqNii0NiMuToFKI09pfIPBQOm6oHmUnrXTWfaZVZblKseO7G5EuMNxUd+RbxvoKhwJLajqAefAngeVUjZ7C8UwrFXz00QlkpyQ5l7EtcCN4cwQcrXOlxmpLEKimqaYRyO3Q/Q8Lg6FUVljlNec0JcgQVoiW6MPbZzySpsL04IAHulHy5DifDXjZj5Y3fLG5w4d0djSETGy6y/GKtxQB0IO8AQRw4eYrZ+F8ycA3SOlmyXy0MpJKvU28mMoKJ1J3FBPEmvDMjLi0Zr2iHElTVsqiPdszJilC1DUaKTx1BBGn2CrSz/aLXw4uPKERipzkWlp3hlrewJN9Ra1tBfNRhwCF9L+A/ek53yPUvn9gLAV1zJxSiw2gsokuJcdU6+SG2kJ5qUQCfEDlzIqXZqZAYjyrt0S5yn49ytjvcekxEKCYzhPBKwrjofBXLXhw4a63ysyVsGTkm6z2Lo9Lkz0JbU9N7NvsmwSopGmnM6Ek9BXcYszay7ssR+NfMR2d5txJS5ESsSlOD5JbQFa+g1q1W3dXNiYGGRmSEWuA03dz4XFuHYtuPCY2wfju3Xduiy9shWa4rzGeuqYMk2tu3PtKl9mQ1vqUjRO9yJOh4DpW4Brrw5+VZguO1Iq+XOBhfLXDhdmzHUxo0i4JDbSCeGqWUHkBqeJAAB4VMc+MwpGWeWzFsRclysT3ZoxW5RASvTT25/QcE89EgciodKgNoaLEcYxOF00QifLYNZe5DRq51tBrrY5HLJbdFNBTQODXbwbmTwvyCpLN3EM7PXN634RsDu/bITyokdxPFBV8fIP0QEkDyT9KrG2gsWQcq8t7Zl9h1XYyJsbsDunvNRBwWo/ScVqNfNZrj7NuDYOXuBbnmNiHSOZUZS2VLHFmGnjqPNwgadQE9azFj3GU3H+LbniCdqlyW57W1rqGWhwQ2PQnT69T41bqCgir8RjooB+y0X/AHydfOxzPXfg5Rs0zoYTK795L7G/X1ko3SlK6SoRKUpREpSlESlKURKUpREpSlESlKURKUpREpSlESlKURK0BsuZjt2HET+ELqtKrNfzutJd4oRJI0APk4nunzCaz/Xk24tpxLja1IcQQpK0nQpI4gg9QajsWw2LE6R9JLo4a8jwPcV7U87oJBI3gr3ntS9mjO9EhlLqsPSCVJSPjoLiu8jzU2R9qR1qxNpnArFygwMf2bceYdbbbmONcUuNqA7J7+IST0KeleVxQjaSyNbnNJQvGmHtd5KfdLdSnvJ9DqAFD6Q8q9ezBjmLizC9yy4v4D3YML9TId5uxVcFt8fFBOo6A/Rrnn26ppzHjFv2ilPRzt9Znrdd9QeeejVLugjkDqX+CTzmHkeX18VmYgK4EAjzFeSHXGR7W4tH6iin+VSTH+DZWAsWXCxSt5Qjq3mHSPfmVcUL+sc/MGoweRrs9PPFVQtmiO8xwBB5g5hU57HRvLHCxCjLrrjxPauLc/XUVfzrwSAkaJAA6AUPM1L8ssBysyMaW2wRt5DTyu0lPJHvLCeK1+nTgPMioSonjponTSmzWgknqCmGMc9wa3UrRGyhl4xaLXPzFvQQygtuNQVu8A0yn31/69CkHolXWoPGRL2l871OuB1GHmO8ocuxgtq4J8lOE/as9Ksbafx1Fwlha3ZdWEJjiQwj1Q218TETwQ16VlPHySflV3eBbbE2dclZmIrsyn8vz0JfcZVwUp5Q0Yj/ALOuqvSs+FcrFdP0cmNEftFSejgbxa3S/wCvPPRynjEzebS38yPNx5n6+slDNq/MZtv1Hl9aFJbjRUtvT0tcEjQe1MegDRRH6vSstVy7pc5d6uUu5T3lPzZjqn3nVc1rUdSa4ldFwPCWYTRMpWZkZk83HU/LqsoWrqDUSmQ93YlKUqXWulKUoiUpSiJSlKIlKUoiUpSiJSlKIlKUoiUpSiJSlKIlKUois/IfMtWWuOY8iS6U2W46RZ48EpJ7rvpQrj6Cqpznjhmbk9mlbcc4cSluDcH/AFWzue9of5utHT4K0kkeSldKzvWtcp7lFzzygueXt5fT+W7Q0kw33OKtwe8uee4e4r6JHWqXtBCMPqm4uG3jcNyYc2HIOt/Scj1ZaKTo3dNGae+Yzb28u9SPOOxQc38sLZjrD6O0lw45kBIGq1MfGtH6SFAn9lXWskHlV97MWOpWD8WXLLrECSwmU+tLDTvJmWngtv0LA+spHyqh2eGXhy+xm+3GbKbNcd6TCPgkE95v9kn7CmtjZGqOGVcmATOu304TzYcyO7X/AKuFlrYtCJ421rBno7qPPv8AkqMPDUngK2xkbheDkvlTcccYiR2U6fHEt1KhotDA95ZH0lkg6dVDpVA7PmWXrj47aMxkrsVp3ZU3Ud1zj3Gv2lDj9FKqsvagx5Jxbim35d2EKfEV9AkNtfHy1cENcPBAV9qvo1H7STHFKyPA4nWb6cp5NGYHf/48LrdominiNW4Z6N7fr4rqckMMT8581rjjTELfawYMgS3kkaoW+feWR9FAAOnRKetdXtOZm/npjH8iQH9+zWJSmgUnVL0nk4vzA9wPQo+NXJjK4RdnHJOJYbY8j84rglTKHk81vqGrz/oSDon9gVignXmST1J1NNn4Rite7Fi20Mf4cI4WGRd36Dw4BYrHGnhFPfznZu+SUpSr4olKUpREpSlESlKURKUpREpSlESlKURKUpREpSlESlKURKUpREpSlESpPl9jWZl9i624ghaqVFXo8yDweZVwW2fSOXmAfCoxSvKeCOeN0Mou1wII5gr6Y4scHN1C05tKYTZlt2TNfCrpMScllUh9jgUL4Fl/hyPAIPRSU1Z0ZEDaYyfiOLeai32MsBbm7vCNLSNFagcdxaTr6FDpVY7NGMIOJbNd8rMR6OwLgy4uEFnwI1daHQj3xPmFVHMvMTy9nPNe7WHEC3TZXT2EpTaCreRzZkpSOfA8dPBShzFcvmoqpsZoYnH7VRnfidxfGeHXbQjS4A5qdbJGT0rh+HLk4cnfWftV3+pbdswZNSS281Lvbyzuu7u76qmLGieB47iEjXTok+Jqu9lrAarhcLlmRiBe83HU6mK/IPu3TqXpBJ+SCRr1KulRPMfFUvaKzUtFgw8p0WdpXYRFOIKdAeL0lSTy4Dhr4JA5mrH2i8XQct8A2vLbDp7FcqMlt4JPeaiJ4cfpOKB16je614Ckq2QNw9x/a6070h4sj6+WV8u1vJfZkjLzMP3cWTes/XzVA5zZjOZmY4mXRClC1sf2a3tn4LKTwVp1WdVH0geFV9SldTpKWKjgZTwizWiw7vrNQEkjpHl7tSlKUrZXwlKUoiUpSiJSlKIlKUoiUpSiJSlKIlKUoiUpSiJSlKIlKUoiUpSiJSlKIubaLrMsV0hXO3vFidCdS+y6PgrSdQfR18ta3SrCeCtpTB1lxHOjOszi12Sn4bgQ9HcB77JJBCkhXEAjkQRprWCameAM1MUZaSH3LBPS2zIIL0V9sOMuEciUnkfMEGqvtLgk+IMZUUL+jnj9F1yLg6gkfry4lb9DVMhJZKLsdqPitrYdy8wPkHYLxiBhDxLEcrkzpbgW8pA5Np0AA3laAADiSNdawnjPFc7HGJ7nf7ir+1TnSvcB1DSOSUDySkAfVUjzAznxfmUw1FvU5pNvaUFphxGuyaKhyUoakqI8NSdPCq/rx2YwCooDJWYi/pJ5Mibk2aOFz7eGQA0X1X1jJrRwizB70pSlW5RyUpSiJSlKIlKUoiUpSiJSlKIlKUoiUpSiJSlKIlKUoiUpSiJSlKIlKUoiUpSiJSlKIlKUoiUpSiJSlKIlKUoiUpSiJSlKIlKUoiUpSiL/2Q==';
+document.querySelectorAll('img.logo').forEach(i=>i.src=LOGO);{const l=document.createElement('link');l.rel='icon';l.href=LOGO;document.head.appendChild(l)}
+const video=$('video'),canvas=$('view'),ctx=canvas.getContext('2d'),statusEl=$('status');
+let stream=null,pose=null,latest=null,imageForReport=null,lastData=null,analyzed=false;
+const EMPTY2='<div class="emptybox"><b>Rekomendasi belum tersedia</b>Muncul setelah analisis postur dijalankan.</div>';
+const EMPTY='<div class="emptybox"><b>Belum ada hasil</b>Ambil foto atau upload gambar, lalu tekan Analisis postur.</div>';
+function status(t,k){statusEl.textContent=t;$('dot').className='dot'+(k?' '+k:'')}
+function model(k,t){$('mdot').className='dot '+k;$('mtext').textContent=t}
+function goStep(n){document.querySelectorAll('#steps li').forEach((li,i)=>{const k=i+1;li.classList.toggle('done',k<n);li.classList.toggle('active',k===n);li.querySelector('.n').textContent=k<n?'✓':k})}
+function showView(m){video.style.display=m==='video'?'block':'none';canvas.style.display=m==='photo'?'block':'none';$('empty').style.display=m==='empty'?'flex':'none';$('reset').hidden=m!=='photo'}
+// Sudut dihitung dalam koordinat piksel agar tidak terdistorsi rasio gambar
+function angle(a,b,c){if(!a||!b||!c)return null;const W=canvas.width,H=canvas.height,v1=[(a.x-b.x)*W,(a.y-b.y)*H],v2=[(c.x-b.x)*W,(c.y-b.y)*H];const m1=Math.hypot(...v1),m2=Math.hypot(...v2);if(!m1||!m2)return null;return Math.round(Math.acos(Math.max(-1,Math.min(1,(v1[0]*v2[0]+v1[1]*v2[1])/(m1*m2))))*180/Math.PI)}
+function pt(lm,i){const p=lm[i];return p&&p.visibility>.35?p:null}
+function drawPose(lm){
+ const W=canvas.width,H=canvas.height,k=Math.max(W,H)/700,col=(a,b)=>a%2&&b%2?'#3dd6e8':!(a%2)&&!(b%2)?'#ffb547':'#ffffff';
+ const links=[[11,13],[13,15],[12,14],[14,16],[11,12],[11,23],[12,24],[23,24],[23,25],[25,27],[24,26],[26,28],[27,29],[29,31],[28,30],[30,32]];
+ ctx.lineCap='round';
+ links.forEach(([a,b])=>{const p=pt(lm,a),q=pt(lm,b);if(!p||!q)return;ctx.beginPath();ctx.moveTo(p.x*W,p.y*H);ctx.lineTo(q.x*W,q.y*H);ctx.strokeStyle='#0008';ctx.lineWidth=6.5*k;ctx.stroke();ctx.strokeStyle=col(a,b);ctx.lineWidth=3*k;ctx.stroke()});
+ lm.forEach((p,i)=>{if(i<11||p.visibility<=.35)return;ctx.beginPath();ctx.arc(p.x*W,p.y*H,4.5*k,0,7);ctx.fillStyle='#fff';ctx.fill();ctx.lineWidth=2*k;ctx.strokeStyle=col(i,i);ctx.stroke()});
+ [[13,11,23],[14,12,24],[11,13,15],[12,14,16],[11,23,25],[12,24,26],[23,25,27],[24,26,28]].forEach(([i,j,l])=>{
+  const a=pt(lm,i),b=pt(lm,j),c=pt(lm,l),v=angle(a,b,c);if(v===null)return;
+  const bx=b.x*W,by=b.y*H,a1=Math.atan2(a.y*H-by,a.x*W-bx),a2=Math.atan2(c.y*H-by,c.x*W-bx);let d=a2-a1;while(d>Math.PI)d-=2*Math.PI;while(d<-Math.PI)d+=2*Math.PI;
+  const r=26*k,cc=col(j,j);ctx.beginPath();ctx.moveTo(bx,by);ctx.arc(bx,by,r,a1,a2,d<0);ctx.closePath();ctx.fillStyle=cc+'55';ctx.fill();
+  const mid=a1+d/2,tx=bx+Math.cos(mid)*(r+17*k),ty=by+Math.sin(mid)*(r+17*k),t=v+'°';
+  ctx.font='700 '+13*k+'px system-ui,sans-serif';const tw=ctx.measureText(t).width+10*k;ctx.fillStyle='#0c151de6';ctx.fillRect(tx-tw/2,ty-9*k,tw,18*k);ctx.fillStyle=cc;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(t,tx,ty+k*.5)});
+}
+function measure(lm){
+ const g=s=>({sh:pt(lm,11+s),el:pt(lm,13+s),wr:pt(lm,15+s),hip:pt(lm,23+s),kn:pt(lm,25+s),ank:pt(lm,27+s)}),L=g(0),R=g(1);
+ return {leftEl:angle(L.sh,L.el,L.wr),rightEl:angle(R.sh,R.el,R.wr),leftK:angle(L.hip,L.kn,L.ank),rightK:angle(R.hip,R.kn,R.ank),leftShoulder:angle(L.el,L.sh,L.hip),rightShoulder:angle(R.el,R.sh,R.hip),leftHip:angle(L.sh,L.hip,L.kn),rightHip:angle(R.sh,R.hip,R.kn)};
+}
+function renderMetrics(m){
+ $('metrics').innerHTML=[['Siku','leftEl','rightEl'],['Lengan atas','leftShoulder','rightShoulder'],['Batang tubuh','leftHip','rightHip'],['Lutut','leftK','rightK']].map(([n,a,b])=>{
+  const l=m?m[a]:null,r=m?m[b]:null,val=(v,c)=>`<span class="v ${c}"><i></i>${v===null?'—':v+'°'}</span>`,mk=(v,c)=>v===null?'':`<span class="mk ${c}" style="left:${v/1.8}%"></span>`;
+  return `<div class="joint"><div class="jh"><span>${n}</span><span class="vals">${val(l,'l')}${val(r,'r')}</span></div><div class="scale">${mk(l,'l')}${mk(r,'r')}</div></div>`}).join('');
+}
+function resetResults(){analyzed=false;lastData=null;$('download').disabled=true;$('summary').innerHTML=EMPTY;$('recs').innerHTML=EMPTY2}
+async function initPose(){
+ if(!window.Pose){model('err','Model gagal dimuat');status('Model gagal dimuat. Periksa koneksi internet lalu refresh halaman.','err');return}
+ pose=new Pose({locateFile:f=>`https://cdn.jsdelivr.net/npm/@mediapipe/pose/${f}`});
+ pose.setOptions({modelComplexity:1,smoothLandmarks:true,enableSegmentation:false,minDetectionConfidence:.5,minTrackingConfidence:.5});
+ pose.onResults(res=>{
+  if(!res.poseLandmarks){latest=null;$('analyze').disabled=true;renderMetrics(null);status('Tubuh belum terdeteksi. Pastikan tubuh terlihat jelas dan coba lagi.','warn');return}
+  latest=res.poseLandmarks;drawPose(latest);imageForReport=canvas.toDataURL('image/jpeg',.85);renderMetrics(measure(latest));$('analyze').disabled=false;goStep(3);
+  status('Postur terdeteksi. Isi faktor tambahan lalu tekan “Analisis postur”.','ok');
+ });
+ model('ok','Model siap');status('Model siap. Aktifkan kamera atau upload foto.','ok');
+}
+async function processImage(img){
+ const w=img.naturalWidth||img.videoWidth||img.width,h=img.naturalHeight||img.videoHeight||img.height,s=Math.min(1,1600/Math.max(w,h));
+ canvas.width=Math.round(w*s);canvas.height=Math.round(h*s);ctx.drawImage(img,0,0,canvas.width,canvas.height);showView('photo');
+ imageForReport=canvas.toDataURL('image/jpeg',.85);latest=null;$('analyze').disabled=true;resetResults();goStep(2);status('Sedang mendeteksi titik tubuh…','busy');
+ try{if(!pose)await initPose();if(pose)await pose.send({image:img})}catch(e){status('Deteksi gagal. Periksa koneksi internet atau coba foto lain.','err')}
+}
+$('startCam').onclick=async()=>{
+ try{stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'},audio:false});video.srcObject=stream;showView('video');$('capture').disabled=false;$('stopCam').disabled=false;goStep(1);status('Kamera aktif. Posisikan tubuh di dalam frame, lalu ambil foto.','ok')}
+ catch(e){status('Kamera tidak dapat diakses. Izinkan izin kamera dan gunakan HTTPS atau localhost.','err')}
+};
+$('capture').onclick=()=>{if(video.readyState>=2){const snap=document.createElement('canvas');snap.width=video.videoWidth;snap.height=video.videoHeight;snap.getContext('2d').drawImage(video,0,0);const img=new Image();img.onload=()=>processImage(img);img.src=snap.toDataURL('image/jpeg')}};
+$('stopCam').onclick=()=>{if(stream)stream.getTracks().forEach(t=>t.stop());stream=null;$('capture').disabled=true;$('stopCam').disabled=true;if(video.style.display==='block')showView('empty');status('Kamera dimatikan.')};
+$('upload').onchange=e=>{const f=e.target.files[0];if(!f)return;const img=new Image();img.onload=()=>processImage(img);img.src=URL.createObjectURL(f);e.target.value=''};
+$('upl').onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();$('upload').click()}};
+$('reset').onclick=()=>{latest=null;$('analyze').disabled=true;renderMetrics(null);resetResults();goStep(1);showView(stream?'video':'empty');status(stream?'Kamera aktif. Posisikan tubuh di dalam frame, lalu ambil foto.':'Aktifkan kamera atau upload foto.',stream?'ok':'')};
+document.querySelectorAll('.seg').forEach(g=>g.onclick=e=>{const b=e.target.closest('button');if(!b)return;g.querySelectorAll('button').forEach(x=>x.setAttribute('aria-checked',x===b));$(g.dataset.for).value=b.dataset.v;if(analyzed)runAnalysis()});
+
+function componentScores(m){
+ const upper=m.rightShoulder??m.leftShoulder,elbow=m.rightEl??m.leftEl,knee=m.rightK??m.leftK,trunk=m.rightHip??m.leftHip;
+ // Sudut geometris 2D: klasifikasi indikatif, bukan lookup tabel resmi RULA/REBA.
+ const upperDeviation=upper===null?null:Math.abs(180-upper),elbowFlexion=elbow===null?null:180-elbow;
+ return {upper,elbow,knee,trunk,upperDeviation,elbowFlexion,
+  upperR:upperDeviation===null?null:upperDeviation<=20?1:upperDeviation<=45?2:upperDeviation<=90?3:4,
+  lowerR:elbowFlexion===null?null:(elbowFlexion>=60&&elbowFlexion<=100)?1:2,
+  kneeR:knee===null?null:(knee>=150?1:2),
+  trunkR:trunk===null?null:trunk>=160?1:trunk>=140?2:trunk>=120?3:4,
+  load:+$('load').value,muscle:+$('muscle').value,coupling:+$('coupling').value,activity:+$('activity').value};
+}
+const LOAD=['Kurang dari 2 kg (0)','2–10 kg intermittent (1)','2–10 kg berulang (2)','Lebih dari 10 kg (3)'],MUS=['Tidak memenuhi kondisi tambahan (0)','Postur > 1 menit atau berulang ≥ 4 kali/menit (+1)'],COUP=['Good (0)','Fair (1)','Poor (2)','Unacceptable (3)'],ACT=['Tidak ada tambahan (0)','Memegang alat > 1 menit (+1)','Dilakukan 4 kali dalam 1 menit (+1)','Gerakan besar dan cepat (+1)'];
+function comp(n,tag,meta,sc,max){
+ if(sc===null)return `<div class="comp"><div><div class="cname">${n}<span class="tag">${tag}</span></div><div class="cmeta">Tidak terdeteksi</div></div><div class="cscore">—</div></div>`;
+ const lv=max===2?(sc===1?1:3):sc;
+ return `<div class="comp"><div><div class="cname">${n}<span class="tag">${tag}</span></div><div class="cmeta">${meta}</div></div><div class="bars">${Array.from({length:max},(_,i)=>`<i class="${i<sc?'on c'+lv:''}" style="animation-delay:${i*80}ms"></i>`).join('')}</div><div class="cscore">${sc}<small>/${max}</small></div></div>`;
+}
+function recsFor(s){
+ const lv=(x,max)=>max===2?(x===1?1:3):x,R=[],add=(n,l,t)=>R.push({n,l,t});
+ if(s.upperR>=2)add('Lengan atas',lv(s.upperR,4),'Dekatkan benda kerja ke tubuh dan atur tinggi bidang kerja agar siku tidak terangkat jauh dari badan. Sediakan penyangga lengan bila pekerjaan berlangsung lama.');
+ if(s.lowerR>=2)add('Lengan bawah',lv(s.lowerR,2),'Atur tinggi bidang kerja agar siku membentuk sudut sekitar 60°–100°. Gunakan meja atau dudukan yang tingginya bisa disetel.');
+ if(s.kneeR>=2)add('Kaki',lv(s.kneeR,2),'Sediakan pijakan kaki atau bangku sit-stand supaya beban tubuh terbagi rata dan lutut tidak menekuk berlebihan.');
+ if(s.trunkR>=2)add('Batang tubuh',lv(s.trunkR,4),'Naikkan meja atau posisi benda kerja agar tidak membungkuk. Gunakan alat bantu angkat dan hindari memutar badan saat bekerja.');
+ if(s.load>=1)add('Beban kerja',s.load+1,'Kurangi beban dengan membagi muatan menjadi lebih kecil, atau gunakan troli, hoist, dan alat bantu angkat. Batasi frekuensi pengangkatan.');
+ if(s.muscle)add('Postur statis atau gerakan berulang',2,'Variasikan postur, beri jeda istirahat singkat, dan rotasi tugas antarpekerja untuk mengurangi kelelahan otot.');
+ if(s.coupling>=1)add('Genggaman (coupling)',s.coupling+1,'Perbaiki pegangan dengan handle ergonomis, permukaan anti-selip, atau ukuran genggaman yang sesuai tangan.');
+ if(s.activity>=1)add('Aktivitas kerja',2,'Gunakan penggantung atau penyangga alat, batasi durasi memegang alat, dan kurangi gerakan besar atau cepat.');
+ return R.sort((a,b)=>b.l-a.l);
+}
+const recHTML=R=>R.length?R.map(r=>`<div class="rec k${r.l}"><b>${r.n}<small>${r.l>=3?'Prioritas tinggi':'Perlu diperhatikan'}</small></b><p>${r.t}</p></div>`).join(''):'<div class="emptybox"><b>Tidak ada temuan yang melewati ambang</b>Pertahankan postur kerja saat ini dan pantau secara berkala.</div>';
+function runAnalysis(){
+ if(!latest)return;const m=measure(latest),s=componentScores(m),d=x=>x===null?'':Math.round(x);
+ const rows=[
+  ['RULA – lengan atas (indikatif)',s.upper===null?'Tidak terdeteksi':`${d(s.upperDeviation)}° dari posisi netral → skor komponen ${s.upperR}`],
+  ['RULA – lengan bawah (indikatif)',s.elbow===null?'Tidak terdeteksi':`${d(s.elbowFlexion)}° flexion → skor komponen ${s.lowerR}`],
+  ['REBA – kaki (indikatif)',s.knee===null?'Tidak terdeteksi':`${s.knee}° → kategori komponen ${s.kneeR}`],
+  ['REBA – batang tubuh (indikatif)',s.trunk===null?'Tidak terdeteksi':`${s.trunk}° → kategori komponen ${s.trunkR}`],
+  ['Beban / force-load',LOAD[s.load]],['Muscle use',MUS[s.muscle]],['Coupling REBA',COUP[s.coupling]],['Aktivitas REBA',ACT[s.activity]]];
+ const f=(n,v)=>`<div><span>${n}</span><b>${v}</b></div>`;
+ $('summary').innerHTML=`<div class="rh"><span class="badge">Analisis komponen selesai</span><span>${new Date().toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit'})}</span></div>`+
+  comp('Lengan atas','RULA',`${d(s.upperDeviation)}° dari posisi netral`,s.upperR,4)+comp('Lengan bawah','RULA',`${d(s.elbowFlexion)}° flexion`,s.lowerR,2)+comp('Kaki','REBA',`Sudut lutut ${s.knee}°`,s.kneeR,2)+comp('Batang tubuh','REBA',`Sudut ${s.trunk}°`,s.trunkR,4)+
+  `<div class="facts">${f('Beban',LOAD[s.load])}${f('Otot',MUS[s.muscle])}${f('Coupling',COUP[s.coupling])}${f('Aktivitas',ACT[s.activity])}</div>`;
+ const recs=recsFor(s);$('recs').innerHTML=recHTML(recs);lastData={rows,m,recs,date:new Date()};$('download').disabled=false;
+ if(!analyzed){analyzed=true;goStep(4)}
+}
+$('analyze').onclick=runAnalysis;
+renderMetrics(null);$('summary').innerHTML=EMPTY;$('recs').innerHTML=EMPTY2;
+
+$('download').onclick=()=>{
+ if(!lastData)return;
+ if(!window.jspdf){status('Library PDF gagal dimuat. Periksa koneksi internet lalu refresh halaman.','err');return}
+ const {jsPDF}=window.jspdf,doc=new jsPDF({unit:'mm',format:'a4'}),W=210,M=15,CW=W-2*M,PH=297;let y=0;
+ const clean=t=>String(t).replace(/→/g,'->').replace(/≥/g,'>=').replace(/≤/g,'<=').replace(/[“”]/g,'"');
+ const ensure=h=>{if(y+h>PH-18){doc.addPage();y=M}};
+ const section=t=>{ensure(14);y+=4;doc.setFont('helvetica','bold');doc.setFontSize(12);doc.setTextColor(11,114,133);doc.text(t,M,y);y+=2;doc.setDrawColor(11,114,133);doc.setLineWidth(.4);doc.line(M,y,W-M,y);y+=6;doc.setTextColor(20,32,43)};
+ doc.setFillColor(12,21,29);doc.rect(0,0,W,30,'F');doc.setFillColor(11,114,133);doc.rect(0,30,W,1.6,'F');try{doc.addImage(LOGO,'JPEG',W-M-22,4,22,22)}catch(e){}
+ doc.setTextColor(255,255,255);doc.setFont('helvetica','bold');doc.setFontSize(20);doc.text('LAPORAN ERGOSCAN AI',M,13);
+ doc.setFont('helvetica','normal');doc.setFontSize(10);doc.text('Analisis Postur Kerja - RULA & REBA (komponen indikatif)',M,20);doc.text('Tanggal: '+lastData.date.toLocaleString('id-ID'),M,25.5);
+ y=38;doc.setTextColor(20,32,43);
+ if(imageForReport){section('1. Foto Postur & Deteksi Titik Tubuh');try{const pr=doc.getImageProperties(imageForReport);let w=CW,h=w*pr.height/pr.width;if(h>95){h=95;w=h*pr.width/pr.height}ensure(h+4);doc.addImage(imageForReport,'JPEG',M+(CW-w)/2,y,w,h);y+=h+4}catch(e){}}
+ const m=lastData.m;section('2. Hasil Deteksi Sudut Tubuh');doc.setFontSize(10);
+ [['Siku kiri',m.leftEl],['Siku kanan',m.rightEl],['Lengan atas kiri',m.leftShoulder],['Lengan atas kanan',m.rightShoulder],['Lutut kiri',m.leftK],['Lutut kanan',m.rightK],['Batang tubuh kiri',m.leftHip],['Batang tubuh kanan',m.rightHip]].forEach(([n,v],k)=>{
+  ensure(8);if(k%2===0){doc.setFillColor(244,247,251);doc.rect(M,y-5,CW,7,'F')}
+  doc.setFont('helvetica','normal');doc.text(n,M+2,y);doc.setFont('helvetica','bold');doc.text(v===null?'-':v+' derajat',M+CW-2,y,{align:'right'});y+=7});
+ y+=2;section('3. Hasil Analisis Komponen & Faktor Tambahan');doc.setFontSize(10);
+ lastData.rows.forEach(r=>{const lines=doc.splitTextToSize(clean(r[1]),CW-62),h=Math.max(1,lines.length)*5+3;ensure(h);
+  doc.setFont('helvetica','bold');doc.text(doc.splitTextToSize(clean(r[0]),58),M+2,y);doc.setFont('helvetica','normal');doc.text(lines,M+62,y);y+=h;doc.setDrawColor(227,233,242);doc.setLineWidth(.2);doc.line(M,y-4,W-M,y-4)});
+ y+=2;section('4. Rekomendasi Perbaikan');doc.setFontSize(10);
+ if(!lastData.recs.length){doc.setFont('helvetica','normal');doc.text('Tidak ada temuan yang melewati ambang. Pertahankan postur kerja saat ini.',M+2,y);y+=8}
+ lastData.recs.forEach(r=>{const tl=doc.splitTextToSize(clean(r.t),CW-8),h=tl.length*5+11;ensure(h);const c=r.l>=4?[214,59,59]:r.l===3?[232,116,42]:[217,164,0];doc.setFillColor(c[0],c[1],c[2]);doc.rect(M,y-4,1.6,h-3,'F');doc.setFont('helvetica','bold');doc.setTextColor(20,32,43);doc.text(r.n+'  ('+(r.l>=3?'Prioritas tinggi':'Perlu diperhatikan')+')',M+5,y);doc.setFont('helvetica','normal');doc.text(tl,M+5,y+5.5);y+=h});
+ y+=2;const nl=doc.splitTextToSize('Catatan: Hasil ini merupakan klasifikasi komponen 2D yang bersifat indikatif, bukan skor akhir resmi RULA/REBA. Skor akhir membutuhkan tabel kombinasi resmi serta observasi faktor yang tidak terlihat pada foto. Validasi oleh penilai ergonomi diperlukan.',CW-8),nh=nl.length*5+8;ensure(nh+4);
+ doc.setFillColor(255,247,237);doc.setDrawColor(254,215,170);doc.roundedRect(M,y,CW,nh,2,2,'FD');doc.setFont('helvetica','italic');doc.setFontSize(9.5);doc.setTextColor(154,52,18);doc.text(nl,M+4,y+6);
+ const pages=doc.getNumberOfPages();for(let i=1;i<=pages;i++){doc.setPage(i);doc.setFont('helvetica','normal');doc.setFontSize(8);doc.setTextColor(91,107,122);doc.text('ErgoScan AI - Prototype edukasi Ergonomi | Angkatan TEKDUS VERTEX XXV',M,PH-8);doc.text('Halaman '+i+' / '+pages,W-M,PH-8,{align:'right'})}
+ doc.save('laporan-ergoscan.pdf');goStep(5);
+};
+
+// ---- Kunci kata sandi ----
+// Ganti kata sandi: buka Console browser (F12), ketik hashPw('kata sandi baru'), lalu tempel hasilnya ke PW_HASH.
+const PW_HASH='1h75nrh8y2p';
+function hashPw(s){let h1=0xdeadbeef,h2=0x41c6ce57;for(let i=0,c;i<s.length;i++){c=s.charCodeAt(i);h1=Math.imul(h1^c,2654435761);h2=Math.imul(h2^c,1597334677)}h1=Math.imul(h1^(h1>>>16),2246822507)^Math.imul(h2^(h2>>>13),3266489909);h2=Math.imul(h2^(h2>>>16),2246822507)^Math.imul(h1^(h1>>>13),3266489909);return(4294967296*(2097151&h2)+(h1>>>0)).toString(36)}
+let tries=0,started=false;
+function unlock(){document.body.classList.remove('locked');try{sessionStorage.setItem('ergoscan_ok','1')}catch(e){}if(!started){started=true;initPose()}}
+function lockApp(){if(stream)$('stopCam').click();latest=null;imageForReport=null;$('reset').onclick();showView('empty');try{sessionStorage.removeItem('ergoscan_ok')}catch(e){}document.body.classList.add('locked');$('pw').value='';$('pwErr').textContent='';$('pw').focus()}
+$('lockForm').onsubmit=e=>{e.preventDefault();
+ if(hashPw($('pw').value)===PW_HASH){tries=0;$('pwErr').textContent='';unlock();return}
+ tries++;$('pw').value='';$('pw').focus();$('pwErr').textContent='Kata sandi salah. Periksa lalu coba lagi.';
+ if(tries>=3){let t=5;$('pwBtn').disabled=true;const iv=setInterval(()=>{$('pwErr').textContent='Terlalu banyak percobaan. Coba lagi dalam '+t+' detik.';if(t--<=0){clearInterval(iv);$('pwBtn').disabled=false;$('pwErr').textContent='';tries=0}},1000)}};
+$('showpw').onchange=e=>{$('pw').type=e.target.checked?'text':'password'};
+$('lockBtn').onclick=lockApp;
+let ok=false;try{ok=sessionStorage.getItem('ergoscan_ok')==='1'}catch(e){}
+if(ok)unlock();else $('pw').focus();
+</script>
+</body></html>
